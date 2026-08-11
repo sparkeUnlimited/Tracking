@@ -125,7 +125,7 @@ export function ftInToCm(ft: number, inches: number): number {
 }
 
 export const kgToLb = (kg: number) => Math.round(kg * 2.20462 * 10) / 10;
-export const lbToKg = (lb: number) => Math.round((lb / 2.20462) * 10) / 10;
+export const lbToKg = (lb: number) => Math.round((lb / 2.20462) * 100) / 100;
 
 /** "5'8\" (173 cm)" or "173 cm" depending on preference; both units in print. */
 export function formatHeight(cm: number | null | undefined, units: string): string {
@@ -136,7 +136,9 @@ export function formatHeight(cm: number | null | undefined, units: string): stri
 
 export function formatWeight(kg: number | null | undefined, units: string): string {
   if (!kg) return '';
-  return units === 'metric' ? `${kg} kg` : `${kgToLb(kg)} lb (${kg} kg)`;
+  return units === 'metric'
+    ? `${kg} kg`
+    : `${Math.round(kgToLb(kg))} lb (${Math.round(kg * 10) / 10} kg)`;
 }
 
 /** Consecutive days (ending today or yesterday) with at least one entry. */
