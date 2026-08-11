@@ -396,6 +396,48 @@ h1.page-title {
   justify-content: center;
 }
 
+/* ---------- week coverage grid ---------- */
+.week-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.week-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.week-label {
+  width: 28px;
+  font-size: 16px;
+}
+
+.week-cell {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 4px 0;
+}
+
+.week-head .week-cell {
+  font-weight: 600;
+  font-size: 11px;
+  padding: 0;
+}
+
+.week-cell.done {
+  color: var(--good);
+  background: var(--surface-2);
+}
+
+.week-cell.missed {
+  color: var(--muted);
+}
+
 /* ---------- history list ---------- */
 .day-group {
   margin-bottom: 18px;
