@@ -1,0 +1,21 @@
+# dependencies / build
+node_modules
+dist
+dist-ssr
+
+# amplify sandbox artifacts (contain backend endpoints/ids — regenerate with `npx ampx sandbox --once`)
+.amplify
+amplify_outputs.json
+amplifyconfiguration.json
+
+# logs & local
+logs
+*.log
+npm-debug.log*
+.DS_Store
+*.local
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea
