@@ -55,7 +55,7 @@ export const APPETITES: { level: number; emoji: string; label: string }[] = [
   { level: 3, emoji: '😋', label: 'Starving' },
 ];
 
-export const ACTIVITY_SUGGESTIONS = ['Gym class', 'Basketball', 'Biking', 'Walking', 'Running', 'Swimming'];
+export const ACTIVITY_SUGGESTIONS = ['Camp', 'Hockey', 'Dry Land training', 'Lacrosse', 'Biking'];
 
 export function symptomMeta(type: SymptomType | null | undefined) {
   return SYMPTOM_TYPES.find((s) => s.type === type) ?? SYMPTOM_TYPES[SYMPTOM_TYPES.length - 1];
