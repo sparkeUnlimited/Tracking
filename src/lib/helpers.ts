@@ -1,5 +1,6 @@
 import type { Schema } from '../../amplify/data/resource';
 
+export type Profile = Schema['Profile']['type'];
 export type SleepEntry = Schema['SleepEntry']['type'];
 export type EnergyEntry = Schema['EnergyEntry']['type'];
 export type SymptomEntry = Schema['SymptomEntry']['type'];
@@ -97,6 +98,45 @@ export function formatDay(dateKey: string): string {
   if (dateKey === yest) return 'Yesterday';
   const d = new Date(dateKey + 'T12:00:00');
   return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+export const GENDER_OPTIONS = ['Male', 'Female', 'Other'];
+
+export function ageFromDob(dob: string | null | undefined): number | null {
+  if (!dob) return null;
+  const d = new Date(dob + 'T12:00:00');
+  if (isNaN(d.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - d.getFullYear();
+  const beforeBirthday =
+    now.getMonth() < d.getMonth() ||
+    (now.getMonth() === d.getMonth() && now.getDate() < d.getDate());
+  if (beforeBirthday) age -= 1;
+  return age;
+}
+
+export function cmToFtIn(cm: number): { ft: number; inches: number } {
+  const totalIn = Math.round(cm / 2.54);
+  return { ft: Math.floor(totalIn / 12), inches: totalIn % 12 };
+}
+
+export function ftInToCm(ft: number, inches: number): number {
+  return Math.round((ft * 12 + inches) * 2.54 * 10) / 10;
+}
+
+export const kgToLb = (kg: number) => Math.round(kg * 2.20462 * 10) / 10;
+export const lbToKg = (lb: number) => Math.round((lb / 2.20462) * 10) / 10;
+
+/** "5'8\" (173 cm)" or "173 cm" depending on preference; both units in print. */
+export function formatHeight(cm: number | null | undefined, units: string): string {
+  if (!cm) return '';
+  const { ft, inches } = cmToFtIn(cm);
+  return units === 'metric' ? `${cm} cm` : `${ft}'${inches}" (${Math.round(cm)} cm)`;
+}
+
+export function formatWeight(kg: number | null | undefined, units: string): string {
+  if (!kg) return '';
+  return units === 'metric' ? `${kg} kg` : `${kgToLb(kg)} lb (${kg} kg)`;
 }
 
 /** Consecutive days (ending today or yesterday) with at least one entry. */

@@ -16,9 +16,13 @@ import {
   dateKeyOf,
   formatTime,
   symptomMeta,
+  ageFromDob,
+  formatHeight,
+  formatWeight,
   SEVERITIES,
   SLEEP_QUALITY,
   MEAL_TYPES,
+  type Profile,
 } from '../lib/helpers';
 
 const SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
@@ -59,9 +63,16 @@ function Legend({ items }: { items: { color: string; label: string }[] }) {
   );
 }
 
-export function Report({ entries }: { entries: Entries }) {
+export function Report({
+  entries,
+  profile,
+  openSettings,
+}: {
+  entries: Entries;
+  profile: Profile | null;
+  openSettings: () => void;
+}) {
   const [rangeDays, setRangeDays] = useState(14);
-  const [name, setName] = useState(() => localStorage.getItem('recharge-name') ?? '');
   const days = useMemo(() => lastNDays(rangeDays), [rangeDays]);
   const daySet = useMemo(() => new Set(days), [days]);
 
@@ -192,7 +203,24 @@ export function Report({ entries }: { entries: Entries }) {
       </p>
 
       <div className="print-only" style={{ marginBottom: 16 }}>
-        <h2 style={{ margin: 0 }}>Health log{name ? ` — ${name}` : ''}</h2>
+        <h2 style={{ margin: 0 }}>
+          Health log
+          {profile ? ` — ${profile.firstName}${profile.lastName ? ` ${profile.lastName}` : ''}` : ''}
+        </h2>
+        {profile && (
+          <p style={{ margin: '4px 0 0', fontSize: 13 }}>
+            {[
+              ageFromDob(profile.dateOfBirth) !== null
+                ? `Age ${ageFromDob(profile.dateOfBirth)} (DOB ${profile.dateOfBirth})`
+                : '',
+              profile.gender ?? '',
+              formatHeight(profile.heightCm, profile.units ?? 'imperial'),
+              formatWeight(profile.weightKg, profile.units ?? 'imperial'),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
         <p style={{ margin: '4px 0 0', fontSize: 13 }}>
           {rangeLabel} · Generated {new Date().toLocaleDateString()} · Tracked with Recharge
         </p>
@@ -210,17 +238,17 @@ export function Report({ entries }: { entries: Entries }) {
         ))}
       </div>
 
-      <div className="card no-print" style={{ padding: 12 }}>
-        <input
-          className="text-input"
-          placeholder="Name to show on the printed report (optional)"
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            localStorage.setItem('recharge-name', e.target.value);
-          }}
-        />
-      </div>
+      {!profile && (
+        <div className="card no-print">
+          <p className="card-title">👤 Add his details</p>
+          <p className="subtle" style={{ margin: '0 0 10px' }}>
+            Name, age, height and weight go at the top of the printed report.
+          </p>
+          <button className="action-btn" style={{ width: '100%' }} onClick={openSettings}>
+            Open Settings
+          </button>
+        </div>
+      )}
 
       <div className="stat-tiles">
         <div className="stat-tile">

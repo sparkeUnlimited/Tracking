@@ -7,6 +7,16 @@ import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
  */
 const schema = a
   .schema({
+    Profile: a.model({
+      firstName: a.string().required(),
+      lastName: a.string(),
+      dateOfBirth: a.date(), // age is computed from this so it never goes stale
+      gender: a.string(),
+      heightCm: a.float(), // canonical metric; UI converts for display
+      weightKg: a.float(),
+      units: a.string(), // 'imperial' | 'metric' display preference
+    }),
+
     SleepEntry: a.model({
       date: a.date().required(), // the morning he woke up (YYYY-MM-DD)
       bedTime: a.string(), // "22:30" local

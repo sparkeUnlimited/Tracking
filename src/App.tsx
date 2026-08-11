@@ -2,8 +2,10 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Authenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
 import { useEntries } from './hooks/useEntries';
+import { useProfile } from './hooks/useProfile';
 import { Home, type SheetKind } from './pages/Home';
 import { History } from './pages/History';
+import { SettingsSheet } from './components/SettingsSheet';
 
 const Report = lazy(() => import('./pages/Report').then((m) => ({ default: m.Report })));
 import { EnergySheet, SleepSheet, SymptomSheet, FoodSheet } from './components/sheets';
@@ -12,6 +14,7 @@ type Tab = 'home' | 'history' | 'report';
 
 function Shell({ signOut }: { signOut?: () => void }) {
   const entries = useEntries();
+  const { profile, save: saveProfile } = useProfile();
   const [tab, setTab] = useState<Tab>('home');
   const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -37,16 +40,8 @@ function Shell({ signOut }: { signOut?: () => void }) {
       {tab === 'history' && <History entries={entries} onError={(m) => setToast(m)} />}
       {tab === 'report' && (
         <Suspense fallback={<p className="subtle">Loading report…</p>}>
-          <Report entries={entries} />
+          <Report entries={entries} profile={profile} openSettings={() => setSheet({ kind: 'settings' })} />
         </Suspense>
-      )}
-
-      {tab === 'home' && (
-        <p className="subtle no-print" style={{ textAlign: 'center', marginTop: 24 }}>
-          <button style={{ color: 'var(--muted)', textDecoration: 'underline' }} onClick={signOut}>
-            Sign out
-          </button>
-        </p>
       )}
 
       <nav className="tab-bar no-print">
@@ -71,6 +66,9 @@ function Shell({ signOut }: { signOut?: () => void }) {
       {sheet?.kind === 'sleep' && <SleepSheet {...sheetProps} />}
       {sheet?.kind === 'symptom' && <SymptomSheet {...sheetProps} />}
       {sheet?.kind === 'food' && <FoodSheet {...sheetProps} />}
+      {sheet?.kind === 'settings' && (
+        <SettingsSheet profile={profile} save={saveProfile} signOut={signOut} {...sheetProps} />
+      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>

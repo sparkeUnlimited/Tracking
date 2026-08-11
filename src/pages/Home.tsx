@@ -12,7 +12,8 @@ export type SheetKind =
   | { kind: 'energy'; context?: 'before_exercise' | 'after_exercise' }
   | { kind: 'sleep' }
   | { kind: 'symptom' }
-  | { kind: 'food' };
+  | { kind: 'food' }
+  | { kind: 'settings' };
 
 export function Home({
   entries,
@@ -35,9 +36,18 @@ export function Home({
     <div>
       <div className="row spread">
         <h1 className="page-title">{greeting} 👋</h1>
-        {entries.streak > 0 && (
-          <span className="streak-pill">🔥 {entries.streak} day{entries.streak === 1 ? '' : 's'}</span>
-        )}
+        <div className="row">
+          {entries.streak > 0 && (
+            <span className="streak-pill">🔥 {entries.streak} day{entries.streak === 1 ? '' : 's'}</span>
+          )}
+          <button
+            className="settings-btn"
+            aria-label="Settings"
+            onClick={() => openSheet({ kind: 'settings' })}
+          >
+            ⚙️
+          </button>
+        </div>
       </div>
       <p className="subtle" style={{ margin: '0 0 16px' }}>
         {new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}
